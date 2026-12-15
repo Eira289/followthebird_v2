@@ -1,0 +1,13 @@
+FLIGHT PLAN — TREE CHOICES (MANUAL RE-CUT)
+
+Each tree/wood object was isolated from its own manually defined region of the original
+four-object illustration, rather than splitting the image into equal quadrants.
+
+Files:
+01_correct_dead_tree_with_cavity.png — standing dead tree with visible cavity (correct)
+02_healthy_leafy_tree.png — mature leafy tree without visible cavity (distractor)
+03_young_sapling.png — young sapling (distractor)
+04_fallen_log.png — fallen log (distractor)
+
+All exports are individual RGBA PNGs with transparent backgrounds.
+Please replace the previous tree-choice ZIP with this one.

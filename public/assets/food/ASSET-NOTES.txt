@@ -1,0 +1,22 @@
+FLIGHT PLAN — RED-HEADED WOODPECKER FOOD PUZZLE
+
+CORRECT TARGET FOODS:
+- beetle.png
+- ant.png
+- caterpillar.png
+- grasshopper.png
+
+DECOYS FOR THIS FOUR-FOOD ACTIVITY:
+- dragonfly_decoy.png
+- mosquito_decoy.png
+
+The decoys mean “not one of the four target foods selected for this activity,”
+not a definitive claim that a Red-headed Woodpecker never eats them. Its diet
+is broad and varies by season. The Ontario recovery strategy lists beetles,
+grasshoppers, caterpillars, and some ants among summer insect foods.
+
+All six files are individual RGBA PNGs with transparent backgrounds.
+Suggested instruction: “Find the four foods this woodpecker eats!”
+
+Source: Government of Canada, Red-headed Woodpecker recovery strategy:
+https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/recovery-strategies/red-headed-woodpecker-2021.html
