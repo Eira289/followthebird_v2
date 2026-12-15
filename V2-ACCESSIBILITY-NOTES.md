@@ -28,3 +28,9 @@ These changes improve the code's accessibility support but do not establish WCAG
 4. Run `npm run dev`.
 
 The prototype uses Vite and A-Frame loaded from the CDN in `index.html`. Phone motion requires an HTTPS deployment and device/browser permission.
+
+## Additional V2 controls (December 2026)
+- Forest ambience now attempts to start automatically at page load. Browsers commonly block audible autoplay; when blocked, playback retries after the visitor's first pointer or keyboard interaction. A persistent bottom control lets visitors turn ambience on/off.
+- Added a persistent Night mode / Light mode toggle. Night mode applies a darker visual treatment; verify contrast on every screen before treating it as a full accessibility pass.
+- Added a Read aloud / Stop reading control using the browser's built-in speech synthesis. It reads the current main content in English (Canada) where supported. Voice availability depends on the visitor's browser/device.
+- These features require manual testing across target browsers and devices. Do not claim autoplay or speech synthesis works in every browser.

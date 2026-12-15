@@ -80,6 +80,10 @@ let protectionFeedback = "";
 let immersiveOpen = false;
 let motionMessage = "";
 let forestAudio = null;
+let audioEnabled = true;
+let audioAutoplayUnlocked = false;
+let currentTheme = "light";
+let speechUtterance = null;
 
 function startForestAudio() {
   if (!forestAudio) {
@@ -88,13 +92,86 @@ function startForestAudio() {
     forestAudio.preload = "none";
     forestAudio.volume = 0.14;
   }
-  // Audio starts only after the visitor taps the immersive-view button.
+  if (!audioEnabled) return;
   const playAttempt = forestAudio.play();
-  if (playAttempt && typeof playAttempt.catch === "function") playAttempt.catch(() => {});
+  if (playAttempt && typeof playAttempt.then === "function") {
+    playAttempt.then(() => { audioAutoplayUnlocked = true; updateGlobalControls(); })
+      .catch(() => { /* Browsers may block audible autoplay until the first user gesture. */ });
+  }
 }
 
 function stopForestAudio() {
   if (forestAudio) forestAudio.pause();
+}
+
+function updateGlobalControls() {
+  const audioButton = document.querySelector("#global-audio-toggle");
+  if (audioButton) {
+    const playing = !!forestAudio && !forestAudio.paused;
+    audioButton.setAttribute("aria-pressed", String(playing));
+    audioButton.innerHTML = `<span aria-hidden="true">${playing ? "🔊" : "🔇"}</span><span>${playing ? "Sound on" : "Sound off"}</span>`;
+  }
+  const themeButton = document.querySelector("#theme-toggle");
+  if (themeButton) {
+    themeButton.setAttribute("aria-pressed", String(currentTheme === "dark"));
+    themeButton.innerHTML = `<span aria-hidden="true">${currentTheme === "dark" ? "☀️" : "🌙"}</span><span>${currentTheme === "dark" ? "Light mode" : "Night mode"}</span>`;
+  }
+}
+
+function addGlobalAccessibilityControls() {
+  let controls = document.querySelector("#global-accessibility-controls");
+  if (!controls) {
+    controls = document.createElement("div");
+    controls.id = "global-accessibility-controls";
+    controls.className = "global-accessibility-controls";
+    controls.setAttribute("aria-label", "Accessibility and display controls");
+    controls.innerHTML = `
+      <button id="global-audio-toggle" type="button" aria-label="Toggle forest ambience" aria-pressed="false"><span aria-hidden="true">🔊</span><span>Sound on</span></button>
+      <button id="read-aloud-toggle" type="button" aria-label="Read this page aloud"><span aria-hidden="true">🗣️</span><span>Read aloud</span></button>
+      <button id="theme-toggle" type="button" aria-label="Switch colour theme" aria-pressed="false"><span aria-hidden="true">🌙</span><span>Night mode</span></button>`;
+    document.body.appendChild(controls);
+    controls.addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      if (button.id === "global-audio-toggle") {
+        audioEnabled = !audioEnabled;
+        if (audioEnabled) startForestAudio(); else stopForestAudio();
+        updateGlobalControls();
+      } else if (button.id === "theme-toggle") {
+        currentTheme = currentTheme === "dark" ? "light" : "dark";
+        document.body.classList.toggle("theme-dark", currentTheme === "dark");
+        updateGlobalControls();
+      } else if (button.id === "read-aloud-toggle") {
+        if (!("speechSynthesis" in window)) {
+          button.setAttribute("aria-label", "Text to speech is not supported in this browser");
+          return;
+        }
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          button.querySelector("span:last-child").textContent = "Read aloud";
+          button.setAttribute("aria-pressed", "false");
+        } else {
+          const main = app.querySelector("main") || app;
+          const clone = main.cloneNode(true);
+          clone.querySelectorAll("button, nav, header, .global-accessibility-controls, .forest-world, a-scene").forEach(el => el.remove());
+          const text = (clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim();
+          if (!text) return;
+          speechUtterance = new SpeechSynthesisUtterance(text);
+          speechUtterance.lang = "en-CA";
+          speechUtterance.rate = 0.95;
+          speechUtterance.onend = speechUtterance.onerror = () => {
+            button.querySelector("span:last-child").textContent = "Read aloud";
+            button.setAttribute("aria-pressed", "false");
+          };
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(speechUtterance);
+          button.querySelector("span:last-child").textContent = "Stop reading";
+          button.setAttribute("aria-pressed", "true");
+        }
+      }
+    });
+  }
+  updateGlobalControls();
 }
 
 function header(step, label, back = true) {
@@ -244,7 +321,6 @@ function immersiveControls(sceneLabel) {
     <div class="immersive-toolbar" aria-label="Immersive view controls">
       <button class="scene-exit-button" type="button" data-action="collapse-world">← Back to activity</button>
       <button class="scene-motion-button" type="button" data-action="enable-motion">Enable phone motion</button>
-      <button class="scene-audio-button" type="button" data-action="toggle-audio" aria-pressed="false">Turn forest sound on</button>
       <span class="scene-motion-message" role="status" aria-live="polite">${motionMessage}</span>
     </div>
     <div class="immersive-motion-tip" role="note">
@@ -413,6 +489,7 @@ function render() {
   const immersivePage = app.querySelector(".immersive");
   if (immersivePage && immersiveOpen) immersivePage.classList.add("is-expanded");
   setupImmersiveControls();
+  addGlobalAccessibilityControls();
   if (screen === "food") setupFoodInteractions();
   if (screen === "habitat") setupTreeInteractions();
 }
@@ -749,6 +826,15 @@ app.addEventListener("click", (event) => {
 });
 
 render();
+// Try to start ambience automatically. Most browsers block audible autoplay until a gesture;
+// if blocked, retry on the first user interaction while the sound toggle remains available.
+startForestAudio();
+document.addEventListener("pointerdown", () => {
+  if (audioEnabled && (!forestAudio || forestAudio.paused)) startForestAudio();
+}, { once: true });
+document.addEventListener("keydown", () => {
+  if (audioEnabled && (!forestAudio || forestAudio.paused)) startForestAudio();
+}, { once: true });
 
 window.addEventListener("keydown", (event) => {
   const dialog = app.querySelector('[role="dialog"][aria-modal="true"]');
