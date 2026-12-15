@@ -1193,6 +1193,16 @@ button { min-height: 44px; }
   .immersive-toolbar { flex-wrap: wrap; gap: 8px; }
 }
 
+/* Keep page actions clear of the persistent accessibility toolbar. */
+.page:not(.ending-immersive) {
+  padding-bottom: max(112px, calc(30px + 76px + env(safe-area-inset-bottom)));
+}
+@media (max-width: 520px) {
+  .page:not(.ending-immersive) {
+    padding-bottom: max(150px, calc(30px + 112px + env(safe-area-inset-bottom)));
+  }
+}
+
 /* Persistent accessibility controls: bottom edge, reachable by keyboard and touch. */
 .global-accessibility-controls {
   position: fixed; z-index: 99999; left: max(12px, env(safe-area-inset-left));
